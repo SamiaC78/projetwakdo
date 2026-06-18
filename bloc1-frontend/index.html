@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Borne de commande Wakdo : choisissez sur place ou à emporter, composez votre menu et récupérez votre commande au comptoir.">
+    <meta name="theme-color" content="#5a2a82">
+    <link rel="canonical" href="/">
+    <link rel="icon" type="image/png" href="data/images/favicon.png">
+    <title>Wakdo — Borne de commande</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Dyslexic&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<a class="lien-evitement" href="#surface">Aller directement au contenu</a>
+
+<header class="bandeau-haut" role="banner">
+    <div class="bandeau-marque">
+        <img src="data/images/logo-wakdo.png" alt="Logo Wakdo" class="bandeau-logo" onerror="this.style.display='none'">
+        <span class="bandeau-titre">Wakdo</span>
+    </div>
+    <button class="bandeau-panier-bouton" id="boutonPanier" aria-label="Ouvrir mon panier de commande">
+        <span>Panier</span>
+        <span class="bandeau-pastille" id="pastille" aria-live="polite" aria-label="Nombre d'articles dans le panier">0</span>
+    </button>
+    <button class="bandeau-bouton-dys" id="boutonDys" aria-pressed="false" aria-label="Activer la police dyslexique">Dys</button>
+</header>
+
+<!-- ecran d'accueil -->
+<section class="prelude" id="prelude" aria-labelledby="titre-accueil">
+    <div class="prelude-bloc">
+        <h1 id="titre-accueil">Bonjour</h1>
+        <p class="prelude-sous-titre">Avant de commencer, choisissez votre mode de service</p>
+        <div class="prelude-options" role="group" aria-label="Mode de service">
+            <button class="prelude-option" onclick="initialiser('sur_place')" aria-label="Commander sur place">
+                <span class="prelude-option-rond" aria-hidden="true">🍽️</span>
+                <span>Sur place</span>
+            </button>
+            <button class="prelude-option" onclick="initialiser('emporter')" aria-label="Commander à emporter">
+                <span class="prelude-option-rond" aria-hidden="true">🥡</span>
+                <span>À emporter</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- corps principal -->
+<main class="surface" id="surface" style="display:none;" role="main">
+
+    <nav class="rondelles" aria-label="Catégories de produits">
+        <ul id="listeRondelles">
+            <!-- inject par JS -->
+        </ul>
+    </nav>
+
+    <section class="zone-cartes" aria-labelledby="titreZone">
+        <div class="zone-cartes-tete">
+            <h2 id="titreZone">Nos menus</h2>
+            <span class="zone-cartes-mini" id="miniZone" aria-live="polite"></span>
+        </div>
+        <div class="grille-cartes" id="grilleCartes">
+            <!-- injecte par JS -->
+        </div>
+    </section>
+
+</main>
+
+<!-- panier modal -->
+<div class="modal-panier-fond" id="modalPanierFond" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="titrePanier">
+    <div class="modal-panier-corps">
+        <header class="modal-panier-tete">
+            <h3 id="titrePanier">Mon ticket en cours</h3>
+            <button class="modal-panier-x" onclick="fermerPanier()" aria-label="Fermer le panier">×</button>
+        </header>
+        <div class="modal-panier-articles" id="modalArticles">
+            <p class="msg-rien">Votre panier est vide.</p>
+        </div>
+        <div class="modal-panier-pied" id="modalPanierPied" style="display:none;">
+            <div class="ligne-grand-total">
+                <span>Total</span>
+                <span id="affTotal">0,00 €</span>
+            </div>
+            <button class="cta-suite" onclick="lancerValidation()">
+                Passer à la validation
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- modal composer un menu -->
+<div class="modal-menu-fond" id="modalMenuFond" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="titreMenu">
+    <div class="modal-menu-corps">
+        <button class="modal-menu-x" onclick="fermerMenu()" aria-label="Fermer la composition du menu">×</button>
+        <h3 id="titreMenu">Composer mon menu</h3>
+
+        <div class="etape-bloc">
+            <h4>Mon accompagnement <span class="taille-info">— petite ou grande</span></h4>
+            <div class="puces" id="puceAcc"></div>
+        </div>
+
+        <div class="etape-bloc">
+            <h4>Ma boisson <span class="taille-info">— petite ou grande</span></h4>
+            <div class="puces" id="puceBoi"></div>
+        </div>
+
+        <div class="etape-bloc">
+            <h4>Ma sauce</h4>
+            <div class="puces" id="puceSau"></div>
+        </div>
+
+        <button class="cta-finir" onclick="finirMenu()">Mettre dans mon panier</button>
+    </div>
+</div>
+
+<!-- saisie numero -->
+<div class="modal-saisie-fond" id="modalSaisieFond" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="titreSaisie">
+    <div class="modal-saisie-corps">
+        <h2 id="titreSaisie">Votre numéro</h2>
+        <p>Entrez le numéro qui servira à identifier votre commande au comptoir.</p>
+        <label for="saisieNum" class="saisie-label">Numéro de commande (entre 1 et 999)</label>
+        <input type="number" id="saisieNum" class="saisie-num" placeholder="42" min="1" max="999" required aria-describedby="saisieErr">
+        <p class="saisie-err" id="saisieErr" style="display:none;" role="alert">Ce numéro n'est pas valide. Saisissez un nombre entre 1 et 999.</p>
+        <div class="saisie-bilan" id="saisieBilan"></div>
+        <div class="saisie-boutons">
+            <button class="bouton-arriere" onclick="retourPanier()" aria-label="Revenir au panier">← Retour</button>
+            <button class="bouton-avance" onclick="envoiCommande()" aria-label="Valider et envoyer la commande">Valider</button>
+        </div>
+    </div>
+</div>
+
+<!-- ticket -->
+<div class="modal-ticket-fond" id="modalTicketFond" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="titreTicket">
+    <div class="modal-ticket-corps">
+        <p class="ticket-titre-mini" id="titreTicket">Commande confirmée</p>
+        <p class="ticket-num-label">Numéro</p>
+        <p class="ticket-num-grand" id="ticketGrand" aria-live="polite"></p>
+        <p class="ticket-genre" id="ticketGenre"></p>
+        <ul class="ticket-liste" id="ticketListe"></ul>
+        <p class="ticket-bilan" id="ticketBilan"></p>
+        <p class="ticket-temps">Préparation estimée : <strong id="ticketTemps"></strong> minutes</p>
+        <button class="bouton-recommencer" onclick="repartir()" aria-label="Démarrer une nouvelle commande">Nouvelle commande</button>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

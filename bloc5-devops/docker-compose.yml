@@ -1,0 +1,57 @@
+services:
+  proxy:
+    build:
+      context: ..
+      dockerfile: bloc5-devops/docker/Dockerfile.proxy
+    image: samia-wakdo/proxy
+    container_name: samia_proxy
+    ports:
+      # 80 est tres souvent occupe sous Windows (IIS, Skype, etc.) → 8080
+      - "8080:80"
+      # HTTPS local avec certificat auto-signe (genere dans Dockerfile.proxy)
+      - "8443:443"
+    depends_on:
+      - back
+    networks:
+      - reseau_aubergine
+    restart: unless-stopped
+
+  back:
+    build:
+      context: ..
+      dockerfile: bloc5-devops/docker/Dockerfile.back
+    image: samia-wakdo/back
+    container_name: samia_back
+    environment:
+      DB_HOST: bdd
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_BASE}
+      DB_USER: ${POSTGRES_UTILISATEUR}
+      DB_PASS: ${POSTGRES_CLE}
+    depends_on:
+      - bdd
+    networks:
+      - reseau_aubergine
+    restart: unless-stopped
+
+  bdd:
+    image: postgres:16-alpine
+    container_name: samia_bdd
+    environment:
+      POSTGRES_DB: ${POSTGRES_BASE}
+      POSTGRES_USER: ${POSTGRES_UTILISATEUR}
+      POSTGRES_PASSWORD: ${POSTGRES_CLE}
+    volumes:
+      - bdd_donnees:/var/lib/postgresql/data
+      # Schema back-office joue au premier demarrage (cf. initdb officiel de postgres)
+      - ../bloc2-backend/schema.sql:/docker-entrypoint-initdb.d/01-schema-back.sql:ro
+    networks:
+      - reseau_aubergine
+    restart: unless-stopped
+
+volumes:
+  bdd_donnees:
+
+networks:
+  reseau_aubergine:
+    driver: bridge

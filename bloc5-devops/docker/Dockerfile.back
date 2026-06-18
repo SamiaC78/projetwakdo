@@ -1,0 +1,13 @@
+FROM php:8.3-fpm-alpine
+
+RUN apk add --no-cache postgresql-dev libpq \
+ && docker-php-ext-install pdo pdo_pgsql
+
+RUN addgroup -g 1500 wakdo && adduser -u 1500 -G wakdo -S wakdo
+
+WORKDIR /var/www/back
+COPY --chown=wakdo:wakdo bloc2-backend/ /var/www/back/
+
+USER wakdo
+EXPOSE 9000
+CMD ["php-fpm"]
